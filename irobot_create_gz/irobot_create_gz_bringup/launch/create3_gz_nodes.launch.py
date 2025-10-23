@@ -7,8 +7,12 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
+from launch.actions import GroupAction
+from launch_ros.actions import PushRosNamespace
 
 ARGUMENTS = [
+    DeclareLaunchArgument('namespace', default_value='',
+                          description='Robot namespace'),    
     DeclareLaunchArgument('robot_name', default_value='create3',
                           description='Robot name'),
     DeclareLaunchArgument('dock_name', default_value='standard_dock',
@@ -59,7 +63,16 @@ def generate_launch_description():
 
     # Create launch description and add actions
     ld = LaunchDescription(ARGUMENTS)
-    ld.add_action(pose_republisher_node)
-    ld.add_action(sensors_node)
-    ld.add_action(interface_buttons_node)
+
+    namespace = LaunchConfiguration('namespace')
+
+    group = GroupAction([
+        PushRosNamespace(namespace),
+        pose_republisher_node,
+        sensors_node,
+        interface_buttons_node,
+    ])
+
+    ld.add_action(group)
+
     return ld
